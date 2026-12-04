@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 「版本更新」入口图标：近正方形黑色方框，外角 R1.2、内角 R0.6（内角只圆一点点），
+     顶部中间开口两端圆头，中间一个向下箭头。单一路径真镂空，边缘干净无多余细线。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 单一路径真镂空（非白色覆盖）：顶部开口与内框连通，是一条简单闭合轮廓，
+         中间天然透明，边缘只有一层抗锯齿，横条上下不会再透出灰黑细线。
+         外角R1.2、内角R0.6、顶部两端圆头R1.2、箭尾左右留白。 -->
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M 8.3,4.3 L 4,4.3 A 1.2,1.2 0 0,0 2.8,5.5 L 2.8,18.5 A 1.2,1.2 0 0,0 4,19.7 L 20,19.7 A 1.2,1.2 0 0,0 21.2,18.5 L 21.2,5.5 A 1.2,1.2 0 0,0 20,4.3 L 15.7,4.3 A 1.2,1.2 0 0,0 15.7,6.7 L 18.2,6.7 A 0.6,0.6 0 0,1 18.8,7.3 L 18.8,16.7 A 0.6,0.6 0 0,1 18.2,17.3 L 5.8,17.3 A 0.6,0.6 0 0,1 5.2,16.7 L 5.2,7.3 A 0.6,0.6 0 0,1 5.8,6.7 L 8.3,6.7 A 1.2,1.2 0 0,0 8.3,4.3 Z" />
+    <!-- 5) 向下箭头 -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12,5.5 L12,14 M8.5,10.5 L12,14 L15.5,10.5" />
+</vector>

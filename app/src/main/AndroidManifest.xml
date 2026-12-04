@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 【扫码登录】相机权限：扫码端需调用相机扫描二维码 -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- 【3.5.0e】自绘相册选择抽屉：读取相册图片以识别其中的二维码
+         （Android 13+ 用 READ_MEDIA_IMAGES，更早用 READ_EXTERNAL_STORAGE） -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- 【3.5.64】播放保活：前台媒体服务，锁屏/切后台继续播放 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- 【fix191】推送更新：下载完跳系统安装器需要（首次会引导用户授权「安装未知应用」） -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- 【fix173】DLNA 投屏：SSDP 走多播，不声明 CHANGE_WIFI_MULTICAST_STATE
+         就拿不到 MulticastLock，收不到任何设备响应（Android 默认丢弃入站多播）。
+         ACCESS_WIFI_STATE 用于判断当前是否真的连在 WiFi 上。 -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+
+    <!-- =====【3.5.5】Sigmob WindAds 激励视频 SDK 所需权限 ===== -->
+    <!-- 广告物料缓存读写（仅限应用自身外部缓存目录） -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+    <!-- Android 11+ 判定广告对应应用是否已安装，避免投放错误广告；
+         已在隐私政策中向用户声明 -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+
+    <application
+        android:name=".ResourceHubApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:enableOnBackInvokedCallback="true"
+        android:usesCleartextTraffic="true"
+        android:theme="@style/Theme.ResourceHub">
+
+        <!-- 【3.5.1】美数 AdMateM SDK：广告 APK 下载落盘用的 FileProvider -->
+        <provider
+            android:name="com.meishu.sdk.core.service.MeishuFileProvider"
+            android:authorities="${applicationId}.MeishuFileProvider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/ms_file_path" />
+        </provider>
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|smallestScreenSize"
+            android:exported="true"
+            android:supportsPictureInPicture="true"
+            android:theme="@style/Theme.ResourceHub"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- 系统分享面板接管：其他 App「分享」文本链接时本应用出现在候选列表 -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+
+            <!-- 【fix205】静态快捷方式声明。
+                 原 4 条动作（粘贴链接下载 / 新建 BT 任务 / 打开浏览器 / 存储分析）
+                 已按需求全部移除，shortcuts.xml 现为空 <shortcuts/> ——
+                 保留本声明可避免资源引用缺失，同时长按菜单不再出现任何自定义项。 -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+
+        <service
+            android:name=".DownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- 内置播放器：横屏全屏、不重建（configChanges 让旋转时 ExoPlayer 实例得以保留，避免重新缓冲） -->
+        <activity
+            android:name=".player.PlayerActivity"
+            android:exported="false"
+            android:supportsPictureInPicture="true"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|smallestScreenSize"
+            android:theme="@style/Theme.ResourceHub" />
+
+        <!-- 通知栏「暂停 / 继续 / 取消」按钮的落点（仅进程内广播，不对外暴露） -->
+        <receiver
+            android:name=".ControlActionReceiver"
+            android:exported="false" />
+
+        <!-- 内置安装器（PackageInstaller 会话）结果回调：接收安装成功/失败/需用户确认 -->
+        <receiver
+            android:name=".data.InstallReceiver"
+            android:exported="false" />
+
+        <!-- 【3.5.64】播放保活前台服务：锁屏/切后台时进程不被回收，媒体通知常驻 -->
+        <service
+            android:name=".player.PlaybackKeepAliveService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- 媒体通知（MediaSession）里「播放 / 暂停」按钮的落点，仅进程内广播 -->
+        <receiver
+            android:name=".player.PlaybackActionReceiver"
+            android:exported="false" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+        <!-- 【3.5.5】注意：不要再手动声明 SigmobFileV4Provider！
+             wind-sdk-4.25.86.aar 自带 Manifest 已注册
+             com.sigmob.sdk.SigmobFileProvider（authorities 同样是
+             ${applicationId}.sigprovider + @xml/sigmob_provider_paths），
+             重复声明相同 authorities 会导致进程启动时 Provider 冲突闪退。 -->
+    </application>
+
+</manifest>

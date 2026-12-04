@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Duck 动漫</string>
+    <string name="cd_avatar">头像</string>
+
+    <!-- 【fix205】原「静态快捷方式」的 8 条标签（sc_paste/sc_bt/sc_browser/sc_storage）
+         已随 4 个快捷方式一并移除，避免无用字符串残留在资源表里。 -->
+</resources>

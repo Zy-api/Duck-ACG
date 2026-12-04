@@ -1,0 +1,27 @@
+name = "duck-qr-login"
+main = "src/index.js"
+compatibility_date = "2024-09-23"
+
+# 仅新增一个 KV 命名空间，不触碰现有任何 KV。
+# 已创建：title=duck_qr_login  id=a4eec58d1bdb4581ba6ea297ec43aecd
+kv_namespaces = [
+  { binding = "QR_LOGIN", id = "a4eec58d1bdb4581ba6ea297ec43aecd" }
+]
+
+# 说明（重要）：
+#
+# 本 Worker **不直接挂域名**。原因：
+#   · 账号的 API Token 没有「Zone 路由 / DNS 记录」权限，
+#     无法在 flym.de5.net 上新增一条 /qr/* 路由；
+#   · workers.dev 默认域名在国内被污染/阻断，不适合直连。
+#
+# 实际接入方式：**Service Binding**
+#   rh-member（承载 flym.de5.net 的 Worker）新增一个 service 绑定
+#   QR_SERVICE → duck-qr-login，并在路由里把 /qr/* 转发过去。
+#   详见 ../rh-member/worker.js 中的【扫码登录】分支。
+#
+# 这样做的好处：完全新增，不改动任何既有端点 / KV / 路由。
+#
+# 部署：
+#   export CLOUDFLARE_API_TOKEN="xxxx"
+#   npx wrangler deploy

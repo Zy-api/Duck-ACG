@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  静态快捷方式（长按应用图标弹出）。
+
+  【fix205】按需求移除全部 4 个快捷方式（粘贴链接下载 / 新建 BT 任务 /
+  打开浏览器 / 存储分析）——长按图标只保留系统自带的「卸载 / 更多功能」。
+
+  实现方式：保留本文件与 AndroidManifest 里的 <meta-data android:name=
+  "android.app.shortcuts"> 声明，但不再定义任何 <shortcut> 子节点。
+  这样既不会出现「manifest 引用的资源不存在」的构建/安装错误，
+  也彻底不会再有快捷方式出现在长按菜单里。
+-->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android" />

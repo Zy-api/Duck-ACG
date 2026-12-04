@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    抽屉玻璃采样专用播放器布局。
+    【为什么必须 TextureView】PlayerView 默认 surface_type=surface_view（SurfaceView），
+    视频帧走独立硬件合成层，不参与 View 层级绘制 —— Compose 的 layerBackdrop
+    只能录到一块黑底，抽屉玻璃后面永远没有画面可透出。
+    texture_view 的帧参与 View 绘制，图层录制能抓到真实视频画面，
+    跳过片头片尾抽屉的玻璃才能像退出登录弹窗那样透出模糊内容。
+-->
+<androidx.media3.ui.PlayerView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:surface_type="texture_view"
+    app:use_controller="false"
+    app:resize_mode="fit" />

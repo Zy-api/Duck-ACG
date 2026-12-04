@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  登录设备 · 手机图标（纯矢量，非位图）
+
+  图形由三条 SVG path 组成：
+    ① 机身：深色实心圆角矩形（边框效果由内部屏幕留白形成）
+    ② 屏幕：浅灰圆角矩形
+    ③ 胶囊：顶部居中的横向胶囊（听筒 / 挖孔），两端为半圆
+
+  比例取自参考图实测：机身宽高比 0.628、边框厚度 11.6% 机宽、
+  机身圆角 23.4% 机宽、屏幕占 75% 机宽、胶囊宽 41.3% 机宽、高 7% 机高。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- ① 机身：14.4 × 22.93，圆角 3.37 -->
+    <path
+        android:fillColor="#FF3A3A3C"
+        android:pathData="M8.17,0.54H15.83A3.37,3.37 0 0 1 19.2,3.9V20.1A3.37,3.37 0 0 1 15.83,23.46H8.17A3.37,3.37 0 0 1 4.8,20.1V3.9A3.37,3.37 0 0 1 8.17,0.54Z" />
+
+    <!-- ② 屏幕：11.06 × 19.59，圆角 1.88 -->
+    <path
+        android:fillColor="#FFC8C8CC"
+        android:pathData="M8.35,2.21H15.65A1.88,1.88 0 0 1 17.53,4.09V19.91A1.88,1.88 0 0 1 15.65,21.79H8.35A1.88,1.88 0 0 1 6.47,19.91V4.09A1.88,1.88 0 0 1 8.35,2.21Z" />
+
+    <!-- ③ 顶部胶囊：5.95 × 1.61，两端半径 0.8 的半圆 -->
+    <path
+        android:fillColor="#FF3A3A3C"
+        android:pathData="M9.83,3.76H14.17A0.8,0.8 0 0 1 14.17,5.36H9.83A0.8,0.8 0 0 1 9.83,3.76Z" />
+</vector>

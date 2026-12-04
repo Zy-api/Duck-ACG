@@ -1,0 +1,22 @@
+name = "rh-member"
+main = "worker.js"
+compatibility_date = "2024-09-23"
+
+# 既有绑定，一个都不能少（删掉会直接打断线上会员 / 激活码 / 风控功能）。
+[[kv_namespaces]]
+binding = "ABUSE_KV"
+id = "0615479b37ef4c42a6645e46eb5bd295"
+
+[[kv_namespaces]]
+binding = "MEMBER_ACCOUNTS"
+id = "6f55834799354e01b5f6e125450a0d77"
+
+[[kv_namespaces]]
+binding = "MEMBER_CODES"
+id = "cfaf2b3a5ab84cfeb831dc000383adaf"
+
+# 【扫码登录】内部调用独立的二维码 Worker（不新增对外路由 / DNS）。
+[[services]]
+binding = "QR_SERVICE"
+service = "duck-qr-login"
+environment = "production"

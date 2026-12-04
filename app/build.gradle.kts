@@ -14,7 +14,7 @@ android {
         applicationId = "com.duck.acg"
         minSdk = 26
         targetSdk = 35
-        versionCode = 770
+        versionCode = 771
         versionName = "3.6.0"
         vectorDrawables { useSupportLibrary = true }
         // BT 内核（libtorrent4j）只带 arm64 原生库：体积最小，2019 年后的手机全覆盖

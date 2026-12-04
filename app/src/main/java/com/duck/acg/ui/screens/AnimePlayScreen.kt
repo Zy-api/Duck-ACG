@@ -2272,26 +2272,13 @@ fun AnimePlayScreen(
                 }
             ) {
                 if (playerMediaUrl != null) {
-                    // 画面尺寸按「视频真实比例」自适应，保证画面贴住上下、不超出屏幕：
-                    // 横屏「适应」= 高度撑满、宽度按比例居中 → 左右黑边、上下无黑边；
-                    // 竖屏 = 宽度撑满、高度按比例 → 画面填满容器、无黑边；
-                    // 「填充」= 铺满整块容器由 PlayerView ZOOM 裁切。
-                    // 控制条等仍相对外层铺满，不受影响。
-                    // 横屏「适应」下画面显示区的宽高（按视频真实比例）：
-                    // 高度优先按屏幕高撑满、宽度按比例；若宽度超出屏幕则改按宽度撑满。
-                    val fitW = maxHeight * videoAspect
-                    val displayW = fitW.coerceAtMost(maxWidth)
-                    val displayH = (displayW / videoAspect).coerceAtMost(maxHeight)
+                    // 横屏「适应」= 交给 PlayerView 标准 FIT：全屏容器内按视频真实比例
+                    // 等比缩放，窄视频自动左右黑边、上下贴满（用户要的效果）。
+                    // 不再手动按 videoAspect 锁框 / setAspectRatio —— 那个值一旦算偏，
+                    // 会盖掉 PlayerView 检测到的真实比例，变成「宽度铺满、上下细黑边」。
+                    // 「填充」= 全屏容器 + ZOOM 裁切铺满。控制条仍相对外层铺满，不受影响。
                     val frameModifier = if (isFullscreen) {
-                        if (resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT) {
-                            // 适应：用显式 width/height 把画面框锁成视频比例，
-                            // 居中后两侧露出的黑底就是黑边（不依赖 aspectRatio 修饰符、
-                            // 也不依赖播放器内部 FIT 缩放，那两条链在某些机型上不生效）。
-                            Modifier.width(displayW).height(displayH)
-                        } else {
-                            // 填充：画面等比放大铺满整屏、裁切多余部分 → 无黑边
-                            Modifier.fillMaxSize()
-                        }
+                        Modifier.fillMaxSize()
                     } else {
                         // 竖屏：容器按视频真实比例，画面填满容器、上下无黑边
                         Modifier.fillMaxWidth().aspectRatio(videoAspect)
@@ -2301,9 +2288,9 @@ fun AnimePlayScreen(
                             .align(Alignment.Center)
                             .layerBackdrop(videoBackdrop),
                         factory = { ctx ->
-                            // 改用 texture_view 渲染：SurfaceView 的视频帧在独立硬件
-                            // 合成层，layerBackdrop 录不到（玻璃采样只有黑底）；TextureView
-                            // 的帧参与 View 绘制，玻璃才能透出模糊的视频画面（弹窗同款效果）。
+                            // 用 texture_view 渲染：SurfaceView 的帧在独立硬件合成层，
+                            // layerBackdrop 录不到（玻璃采样只有黑底）；TextureView 的帧
+                            // 参与 View 绘制，玻璃才能透出模糊视频画面（弹窗同款效果）。
                             val initialMode = resizeMode
                             (android.view.LayoutInflater.from(ctx).inflate(
                                 com.duck.acg.R.layout.player_texture_view, null, false
@@ -2313,40 +2300,13 @@ fun AnimePlayScreen(
                                 this.resizeMode = initialMode
                             }
                         },
-                        // 比例切换时同步到 PlayerView：FIT=适应（留黑边）、
-                        // ZOOM=填充（裁切铺满、保持比例不变形）。
+                        // 比例切换同步给 PlayerView：FIT=适应（等比缩放留黑边）、
+                        // ZOOM=填充（裁切铺满）。不手动 setAspectRatio，让 PlayerView
+                        // 自己读 onVideoSizeChanged 的真实比例来等比缩放。
                         update = { view ->
                             view.resizeMode = resizeMode
-                            // 显式把视频真实比例喂给 PlayerView 内部的画面框。
-                            // FIT 必须拿到这个比例才知道该缩到多宽、两侧留多少黑边；
-                            // 缺了它 FIT 会退化成铺满，正是「适应没黑边」的根因。
-                            view.findViewById<AspectRatioFrameLayout>(
-                                androidx.media3.ui.R.id.exo_content_frame
-                            )?.setAspectRatio(videoAspect)
                         }
                     )
-                    // 横屏「适应」黑边兜底：在画面左右两侧直接盖黑色竖条。
-                    // 即使画面框尺寸计算或播放器缩放出现偏差，这两条黑边也一定可见，
-                    // 保证 16:9 视频在更宽屏幕上左右有黑边、上下贴满。
-                    if (isFullscreen && resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT) {
-                        val barW = (maxWidth - displayW) / 2f
-                        if (barW > 0.dp) {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.CenterStart)
-                                    .width(barW)
-                                    .fillMaxHeight()
-                                    .background(Color.Black)
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.CenterEnd)
-                                    .width(barW)
-                                    .fillMaxHeight()
-                                    .background(Color.Black)
-                            )
-                        }
-                    }
 
                     // 真实缓冲指示：ExoPlayer 处于缓冲态时显示圆形加载，就绪即消失
                     if (playerState == Player.STATE_BUFFERING) {
